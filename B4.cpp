@@ -1,4 +1,7 @@
-// Đề
+// Đề: đếm số xâu con khác nhau của s mà ko dc chọn 2 kí tự liên tiếp (MOD 1e9+7)
+// sub 1: n <= 10
+// sub 1: xâu s chỉ có 3 loại kí tự và ở liền nhau
+// sub 3: full
 
 #include<bits/stdc++.h>
 #define ll long long
