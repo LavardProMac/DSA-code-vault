@@ -17,7 +17,7 @@
 // Cần đảm bảo: max(idx c) < min(idx b)
 // => Tính max(pre i, suf i+1)
 
-// Dùng multiset/ priority_queue để tính
+// Dùng priority_queue để tính
 // ĐPT: O(N log N)
 
 #include<bits/stdc++.h>
@@ -26,10 +26,9 @@
 #define f first
 #define s second
 #define fo(i,j,n) for(int i=j; i<=n; ++i)
-#define fd(i,j,n) for(int i=j; i>=n; --i)
 using namespace std;
-const int N=1e5+5;
 
+const int N=1e5+5;
 ll pre[N], suf[N]; pll v[N];
 // pre[i]: tổng z số c có tổng max trong đoạn c[1...i]
 // suf[i]: tổng y số b có tổng max trong đoạn b[i...n]
@@ -47,25 +46,22 @@ int main(){
 	fo(i,1,n) cin>>a>>b>>c,
 		ans+=a, v[i]={b-a, c-a};
 	sort(v+1, v+n+1, cmp);
-	multiset<ll> s; ll sum=0;
+	priority_queue<ll> p, q; ll sum=0;
 
-	fo(i,1,z) sum+=v[i].s, s.insert(v[i].s);
+	fo(i,1,z) sum+=v[i].s, p.push(-v[i].s);
 	pre[z]=sum;
     // lưu tổng z phần tử lớn nhất trong c[1..i]
-	fo(i,z+1,z+x){
-		s.insert(v[i].s); sum+=v[i].s;
-		pre[i]=(sum-=*s.begin());
-		s.erase(s.begin());
-	}
-	ll mx=sum=0; s.clear();
-	fd(i,n,n-y+1) sum+=v[i].f, s.insert(v[i].f);
+	fo(i,z+1,z+x)
+		p.push(-v[i].s), sum+=v[i].s,
+		pre[i]=(sum+=p.top()), p.pop();
+	ll mx=-1e18; sum=0;
+	for(int i=n; i>n-y; --i)
+        sum+=v[i].f, q.push(-v[i].f);
 	suf[n-y+1]=sum;
     // lưu tổng y phần tử lớn nhất trong b[i..n]
-	fd(i,n-y,x+1){
-		s.insert(v[i].f); sum+=v[i].f;
-		auto it=s.begin();
-		suf[i]=(sum-=*it); s.erase(it);
-	}
+	for(int i=n-y; i>z; --i)
+		q.push(-v[i].f), sum+=v[i].f,
+		suf[i]=(sum+=q.top()), q.pop();
 	fo(i,z,z+x) mx=max(mx, pre[i]+suf[i+1]);
 	cout<<ans+mx;
 }
