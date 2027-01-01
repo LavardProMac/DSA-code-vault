@@ -22,46 +22,42 @@
 
 #include<bits/stdc++.h>
 #define ll long long
-#define pll pair<ll, ll>
 #define f first
 #define s second
 #define fo(i,j,n) for(int i=j; i<=n; ++i)
+#define file(s) if(fopen(s".inp", "r"))\
+        freopen(s".inp", "r", stdin),\
+        freopen(s".out", "w", stdout)
 using namespace std;
-
-const int N=1e5+5;
-ll pre[N], suf[N]; pll v[N];
-// pre[i]: tổng z số c có tổng max trong đoạn c[1...i]
-// suf[i]: tổng y số b có tổng max trong đoạn b[i...n]
-
-inline bool cmp(pll x, pll y){
-    // sort theo hiệu b-c tăng dần
-	return x.f-x.s<y.f-y.s;
-}
+ll l[100005], r[100005];
 
 int main(){
-	ios::sync_with_stdio(0); cin.tie(0);
-	int x, y, z; cin>>x>>y>>z;
-	int n=x+y+z; ll ans=0, a, b, c;
+    ios::sync_with_stdio(0); cin.tie(0);
+    int x, y, z; cin>>x>>y>>z;
+    int n=x+y+z, a, b, c; ll ans=0;
+    pair<int, int> v[n+1]; ll s=0;
 
-	fo(i,1,n) cin>>a>>b>>c,
-		ans+=a, v[i]={b-a, c-a};
-	sort(v+1, v+n+1, cmp);
-	priority_queue<ll> p, q; ll sum=0;
+    fo(i,1,n) cin>>a>>b>>c,
+        ans+=a, v[i]={b-a, c-a};
+    sort(v+1, v+n+1, [](auto a, auto b){
+        return a.f-a.s<b.f-b.s;
+    });
+    priority_queue<int> p, q;
+    fo(i,1,z) s+=v[i].s, p.push(-v[i].s);
+    l[z]=s;
+    fo(i,z+1,z+x)
+        p.push(-v[i].s), s+=v[i].s,
+        l[i]=(s+=p.top()), p.pop();
+    ll mx=-1e18; s=0;
 
-	fo(i,1,z) sum+=v[i].s, p.push(-v[i].s);
-	pre[z]=sum;
-    // lưu tổng z phần tử lớn nhất trong c[1..i]
-	fo(i,z+1,z+x)
-		p.push(-v[i].s), sum+=v[i].s,
-		pre[i]=(sum+=p.top()), p.pop();
-	ll mx=-1e18; sum=0;
-	for(int i=n; i>n-y; --i)
-        sum+=v[i].f, q.push(-v[i].f);
-	suf[n-y+1]=sum;
-    // lưu tổng y phần tử lớn nhất trong b[i..n]
-	for(int i=n-y; i>z; --i)
-		q.push(-v[i].f), sum+=v[i].f,
-		suf[i]=(sum+=q.top()), q.pop();
-	fo(i,z,z+x) mx=max(mx, pre[i]+suf[i+1]);
-	cout<<ans+mx;
+    for(int i=n; i>n-y; --i)
+        s+=v[i].f, p.push(-v[i].f);
+    r[n-y+1]=s;
+    for(int i=n-y; i>z; --i)
+        q.push(-v[i].f), s+=v[i].f,
+        r[i]=(s+=p.top()), p.pop();
+    
+    fo(i,z,z+x)
+        mx=max(mx, l[i]+r[i+1]);
+    cout<<ans+mx;
 }
